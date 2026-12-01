@@ -1,14 +1,10 @@
 package handlers
 
 import (
-	"bufio"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
-	"strings"
 )
 
 const invalidAuthError = "invalid auth"
@@ -22,17 +18,11 @@ func AuthMiddleware(check func(user, password string) bool) MiddlewareFunc {
 				return errors.New("no authentication provided")
 			}
 
-			b64auth := strings.Split(auth, " ")[1]
-			authReader := strings.NewReader(b64auth)
-			dec := base64.NewDecoder(base64.StdEncoding, authReader)
-			bufioReader := bufio.NewReader(dec)
-			clearAuth, err := bufioReader.ReadString('\x00')
-			if err != nil && err != io.EOF {
+			httpUser, httpPassword, ok := req.BasicAuth()
+			if !ok {
 				res.WriteHeader(401)
-				return err
+				return errors.New("invalid basic authentication header")
 			}
-			clearAuthArr := strings.SplitN(clearAuth, ":", 2)
-			httpUser, httpPassword := clearAuthArr[0], clearAuthArr[1]
 
 			if !check(httpUser, httpPassword) {
 				res.WriteHeader(401)

@@ -2,6 +2,8 @@
 
 ## To be Released
 
+- fix(auth_middleware): return 401 instead of panicking on a malformed `Authorization` header
+
 ## v1.11.1
 
 - chore(deps): bump several dependencies
