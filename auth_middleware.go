@@ -2,9 +2,10 @@ package handlers
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/http"
+
+	"github.com/Scalingo/go-utils/errors/v3"
 )
 
 const invalidAuthError = "invalid auth"
@@ -12,16 +13,17 @@ const invalidAuthError = "invalid auth"
 func AuthMiddleware(check func(user, password string) bool) MiddlewareFunc {
 	return MiddlewareFunc(func(handler HandlerFunc) HandlerFunc {
 		return func(res http.ResponseWriter, req *http.Request, vars map[string]string) error {
+			ctx := req.Context()
 			auth := req.Header.Get("Authorization")
 			if auth == "" {
 				res.WriteHeader(401)
-				return errors.New("no authentication provided")
+				return errors.New(ctx, "no authentication provided")
 			}
 
 			httpUser, httpPassword, ok := req.BasicAuth()
 			if !ok {
 				res.WriteHeader(401)
-				return errors.New("invalid basic authentication header")
+				return errors.New(ctx, "invalid basic authentication header")
 			}
 
 			if !check(httpUser, httpPassword) {
